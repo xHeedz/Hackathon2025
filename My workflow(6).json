@@ -1,0 +1,1598 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const filteredData = [];  \n\n// Log the entire `items` array to see if it is populated\nconsole.log('Items array:', items);  \n\n// Check if items is populated\nif (!items || items.length === 0) {     \n    console.log('No data found in items'); \n} else {     \n    console.log('Items array is populated');          \n   \n    // Loop through each item to filter based on 'traffic_type'     \n    for (let i = 0; i < items.length; i++) {         \n        // Log the entire item to inspect its structure\n        console.log(`Item ${i}:`, items[i]);          \n         \n        // Check if the item has the expected 'json' structure\n        if (items[i] && items[i].json) {             \n            const trafficType = items[i].json['traffic_type'];  // Access the \"traffic_type\" field              \n             \n            // Log the traffic type to verify its value\n            console.log(`Traffic Type for item ${i}:`, trafficType);              \n             \n            // Keep data where Traffic Type is one of the desired values (\"HTTP\", \"HTTPS\", \"FTP\", \"DNS\")\n            if (trafficType === 'HTTP' || trafficType === 'HTTPS' || trafficType === 'FTP' || trafficType === 'DNS') {                 \n                // Generate a unique key for each item\n                const uniqueKey = Date.now().toString() + '-' + i;  // Unique key based on timestamp and index                 \n                \n                // Add the unique key to the item before pushing to filteredData\n                items[i].json.unique_key = uniqueKey;                                  \n                \n                filteredData.push(items[i]);             \n            }         \n        } else {             \n            console.log(`Item ${i} does not have the expected json structure`);         \n        }     \n    } \n}  \n\n// Return the filtered data with unique keys \nreturn filteredData;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -6512,
+        744
+      ],
+      "id": "5ef6b626-8665-4fe9-a6eb-c9b192ddeb81",
+      "name": "Traffic",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        -2448,
+        472
+      ],
+      "id": "9a3d15d9-4b30-4b59-8b8a-2f4668ddd1ee",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('wrap').item.json.filteredData[0].unique_key }}",
+        "contextWindowLength": 6
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -2576,
+        472
+      ],
+      "id": "efa03552-e6cc-4211-b25d-117f1f14c34c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        -2448,
+        1016
+      ],
+      "id": "e92bbe4d-d795-4bc8-be32-9c1d2b029b1a",
+      "name": "Think1"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Merge3').item.json.unique_key }}",
+        "contextWindowLength": "=5"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -2576,
+        1016
+      ],
+      "id": "2d24a856-c2a7-425b-81f8-9faea10c8a6c",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -2704,
+        1016
+      ],
+      "id": "42d9771f-3112-4ea1-8d35-99367d26a2b9",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "vTF50h9B1I1mdMZQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "https://docs.google.com/document/d/1JhjWQ_G7OubLqSWtIHXfsGAw1glDQxaMps1KwUA2I7U/edit?tab=t.0",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "=Timestamp: {{ $json[\"timestamp\"] }}\n{{ $json.timestamp }}\nSource IP: {{ $json[\"src_ip\"] }}\nDestination IP: {{ $json[\"dst_ip\"] }}\nSource Port: {{ $json[\"src_port\"] }}\nDestination Port: {{ $json[\"dst_port\"] }}\nProtocol: {{ $json[\"protocol\"] }}\nPacket Length: {{ $json[\"packet_length\"] }}\nPacket Type: {{ $json[\"packet_type\"] }}\nTraffic Type: {{ $json[\"traffic_type\"] }}\nPayload Data: {{ $json[\"payload_data\"] }}\nAnomaly Score: {{ $json[\"anomaly_score\"] }}\nAttack Type: {{ $json[\"attack_type\"] }}\nAttack Signature: {{ $json[\"attack_signature\"] }}\nAction: {{ $json[\"action\"] }}\nSeverity: {{ $json[\"severity_label\"] }}\nUser Information: {{ $json[\"user_info\"] }}\nDevice Information: {{ $json[\"device_info\"] }}\nNetwork Segment: {{ $json[\"network_segment\"] }}\nGeo-location Data: {{ $json[\"geo_location_label\"] }}\nProxy Information: {{ $json[\"proxy_ip\"] }}\nLog Source: {{ $json[\"log_source\"] }}\n"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        -2928,
+        -32
+      ],
+      "id": "98053f96-450b-4722-b0fd-b436eb61f657",
+      "name": "doc1",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "s0r8L0WdcXI6WfoA",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "https://docs.google.com/document/d/1Ndmz6Y82WgMVKb6S-oK0Oaezjgiz4ahvVxczQ3AoT9w/edit?tab=t.0",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $json.output }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        -2240,
+        304
+      ],
+      "id": "9ce1e1c3-a7b1-4b4b-9bbe-a365e66867b0",
+      "name": "doc2",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "s0r8L0WdcXI6WfoA",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.filteredData }}",
+        "options": {
+          "systemMessage": "Reply in a detailed away as specified below:\nC - Context:\nThe dataset includes enriched network traffic data from firewall logs, with details about attack types, anomaly scores, severity labels, and other metadata. Your goal is to filter, clean, and organize this data to prepare it for further analysis.\n\nL - Limitations:\n\nSome log entries may be incomplete or incorrectly formatted, leading to potential errors during processing.\n\nData quality may vary, with missing or inaccurate fields (e.g., geo-location, device info).\n\nFiltering out false positives may result in the loss of potentially valuable data for further analysis.\n\nThe cleaned data may still require manual review or additional processing steps for better accuracy.\n\nE - Examples:\n\nFiltered and Cleaned Data:\nAfter cleaning, we have 450 valid entries out of an initial 500 logs. The cleaned data includes fields like attack type, severity, and anomaly score, ready for analysis.\n\nFiltered False Positives:\nA log entry with a low anomaly score (15), flagged as Malware, and marked as Low Severity, is removed from the data.\n\nA - Actions:\n\nRemove Incomplete or Irrelevant Entries:\n\nFilter out entries with missing critical fields, such as missing attack type or anomaly score.\n\nStandardize Formats:\n\nEnsure data consistency, particularly with numeric fields (e.g., converting anomaly scores to numeric format).\n\nFilter False Positives:\n\nRemove entries flagged with low anomaly scores and low severity to avoid unnecessary noise in the data.\n\nOrganize the Data:\n\nStructure the data in a standardized format (e.g., by attack type, severity) for easier analysis in the next stages.\n\nR - Refinements:\n\nReview Edge Cases:\nFor entries that do not fit clearly into the false positive category, ensure there is enough context in the enriched data before filtering.\n\nEnsure Data Integrity:\nAfter cleaning, review the dataset for any residual issues (e.g., incorrectly formatted fields or missing data)."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -2648,
+        248
+      ],
+      "id": "9671fbf8-6530-4681-aa1d-af7f25ec813b",
+      "name": "Chatgpt"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json }}",
+        "options": {
+          "systemMessage": "THIS IS HOW I WANT YOU TO EXPORT:\nAI Analysis Report:\n\nTimestamp: [Event Timestamp]\nSource: [Source IP] → [Destination IP] ([Protocol/Port], [Type of Event], [Severity])\nEvent Analysis: [Brief analysis of traffic behavior, patterns, or anomalies observed in the event]. [Details about the source IP, including its location, service provider, and any related reports or indicators].\nVerdict: [Determination of the nature of the event, such as suspicious, likely malicious, or benign]. (risk ≈ [Risk Score/100])\nRecommendation: [Suggested actions, such as monitoring, blocking, rate-limiting, or further investigation based on the event's context and severity].\n\nTimestamp: [Event Timestamp]\nSource: [Source IP] → [Destination IP] ([Protocol/Port], [Type of Event], [Severity])\nEvent Analysis: [Brief analysis of traffic behavior, patterns, or anomalies observed in the event]. [Details about the source IP, including its location, service provider, and any related reports or indicators].\nVerdict: [Determination of the nature of the event, such as suspicious, likely malicious, or benign]. (risk ≈ [Risk Score/100])\nRecommendation: [Suggested actions, such as monitoring, blocking, rate-limiting, or further investigation based on the event's context and severity].\n\nTimestamp: [Event Timestamp]\nSource: [Source IP] → [Destination IP] ([Protocol/Port], [Type of Event], [Severity])\nEvent Analysis: [Brief analysis of traffic behavior, patterns, or anomalies observed in the event]. [Details about the source IP, including its location, service provider, and any related reports or indicators].\nVerdict: [Determination of the nature of the event, such as suspicious, likely malicious, or benign]. (risk ≈ [Risk Score/100])\nRecommendation: [Suggested actions, such as monitoring, blocking, rate-limiting, or further investigation based on the event's context and severity].\n\nTimestamp: [Event Timestamp]\nSource: [Source IP] → [Destination IP] ([Protocol/Port], [Type of Event], [Severity])\nEvent Analysis: [Brief analysis of traffic behavior, patterns, or anomalies observed in the event]. [Details about the source IP, including its location, service provider, and any related reports or indicators].\nVerdict: [Determination of the nature of the event, such as suspicious, likely malicious, or benign]. (risk ≈ [Risk Score/100])\nRecommendation: [Suggested actions, such as monitoring, blocking, rate-limiting, or further investigation based on the event's context and severity].\n\nTimestamp: [Event Timestamp]\nSource: [Source IP] → [Destination IP] ([Protocol/Port], [Type of Event], [Severity])\nEvent Analysis: [Brief analysis of traffic behavior, patterns, or anomalies observed in the event]. [Details about the source IP, including its location, service provider, and any related reports or indicators].\nVerdict: [Determination of the nature of the event, such as suspicious, likely malicious, or benign]. (risk ≈ [Risk Score/100])\nRecommendation: [Suggested actions, such as monitoring, blocking, rate-limiting, or further investigation based on the event's context and severity]."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -2648,
+        792
+      ],
+      "id": "6cb731d5-153d-44f3-aa09-42581b5ce786",
+      "name": "Gemini"
+    },
+    {
+      "parameters": {
+        "jsCode": "const filteredData = [];  // Create an array to store all processed traffic data\n\n// Loop through each item in the `items` array\nfor (let i = 0; i < items.length; i++) {\n    // Generate a unique key using the current timestamp and index\n    const uniqueKey = Date.now().toString() + '-' + i;  // You can use UUID if needed\n\n    // Wrap each traffic data item and include the unique key\n    const trafficData = {\n        timestamp: items[i].json.timestamp,\n        src_ip: items[i].json.src_ip,\n        dst_ip: items[i].json.dst_ip,\n        src_port: items[i].json.src_port,\n        dst_port: items[i].json.dst_port,\n        protocol: items[i].json.protocol,\n        packet_length: items[i].json.packet_length,\n        packet_type: items[i].json.packet_type,\n        traffic_type: items[i].json.traffic_type,\n        payload_data: items[i].json.payload_data,\n        anomaly_score: items[i].json.anomaly_score,\n        attack_type: items[i].json.attack_type,\n        attack_signature: items[i].json.attack_signature,\n        action: items[i].json.action,\n        severity_label: items[i].json.severity_label,\n        user_info: items[i].json.user_info,\n        device_info: items[i].json.device_info,\n        network_segment: items[i].json.network_segment,\n        geo_location_label: items[i].json.geo_location_label,\n        proxy_ip: items[i].json.proxy_ip,\n        log_source: items[i].json.log_source,\n        unique_key: uniqueKey  // Include the unique key\n    };\n\n    // Push the traffic data to the filteredData array\n    filteredData.push(trafficData);\n}\n\n// Return the filtered data with unique keys for each item\nreturn { json: { filteredData } };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2928,
+        352
+      ],
+      "id": "4c7bef69-30a9-4896-9dd9-5c9477ff830b",
+      "name": "wrap"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "https://docs.google.com/document/d/1MrJ9Bbc8jaoXrVt6KonOQD1y1jmjxQNBz8m8TyoIhBA/edit?tab=t.0",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $json.output }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        -2240,
+        1032
+      ],
+      "id": "332e76b1-9c56-4696-8db9-74e530fc8a0e",
+      "name": "doc",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "s0r8L0WdcXI6WfoA",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=http://ip-api.com/json/{{$json[\"ip\"]}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -5168,
+        384
+      ],
+      "id": "d00b44a2-e7ee-44d2-8af4-83f551e95ae7",
+      "name": "HTTP Request3",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "fileSelector": "/data/trial5.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -7408,
+        744
+      ],
+      "id": "198a2bf1-693f-42fc-9ee0-40c833d79c0e",
+      "name": "Read Firewall CSV1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -7184,
+        744
+      ],
+      "id": "bc9324c1-2b74-4937-88af-cb96f6cce3ba",
+      "name": "Parse CSV1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;return items.map(item => {\n  const j = item.json;\n\n  // Map original column names to clean, consistent field names\n  return {\n    json: {\n      // Core network fields\n      timestamp: j[\"Timestamp\"],\n      src_ip: j[\"Source IP Address\"],\n      dst_ip: j[\"Destination IP Address\"],\n      src_port: j[\"Source Port\"],\n      dst_port: j[\"Destination Port\"],\n      protocol: j[\"Protocol\"],\n      packet_length: Number(j[\"Packet Length\"] || 0),\n      packet_type: j[\"Packet Type\"],\n      traffic_type: j[\"Traffic Type\"],\n\n      // Security metadata from the dataset\n      payload_data: j[\"Payload Data\"],\n      malware_indicators: j[\"Malware Indicators\"],\n      anomaly_score: parseFloat(j[\"Anomaly Scores\"] || \"0\"),\n      attack_type: j[\"Attack Type\"],\n      attack_signature: j[\"Attack Signature\"],\n      action: j[\"Action Taken\"],\n      severity_label: j[\"Severity Level\"],\n\n      // Contextual info\n      user_info: j[\"User Information\"],\n      device_info: j[\"Device Information\"],\n      network_segment: j[\"Network Segment\"],\n      geo_location_label: j[\"Geo-location Data\"],\n      proxy_ip: j[\"Proxy Information\"],\n      firewall_logs_raw: j[\"Firewall Logs\"],\n      log_source: j[\"Log Source\"],\n\n      // Keep the full original row just in case\n      raw: j\n    }\n  };\n});\n\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -6960,
+        744
+      ],
+      "id": "ef3d7094-e36e-499e-8776-37b60bdac27f",
+      "name": "Clean Columns2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const seen = {};\nconst out = [];\n\nfor (const item of items) {\n  const ip = item.json.src_ip;\n  if (ip && !seen[ip]) {\n    seen[ip] = true;\n    out.push({ json: { ip } });\n  }\n}\n\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -5840,
+        576
+      ],
+      "id": "9866b90b-ee17-4f63-b514-02e0d8cb4e9e",
+      "name": "Unique Source IPs2"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const r = item.json;\n  return {\n    json: {\n      ip: r.query,\n      geo_country: r.country,\n      geo_region: r.regionName,\n      geo_city: r.city,\n      geo_isp: r.isp,\n      geo_org: r.org,\n      geo_asn: r.as\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -5168,
+        576
+      ],
+      "id": "85833062-4d75-48a4-a3dc-9dfcbdd989b9",
+      "name": "Normalize GeoIP1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "src_ip",
+              "field2": "ip"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -4944,
+        744
+      ],
+      "id": "c53f5d40-633d-4176-bb08-5fa6495280ca",
+      "name": "Merge10",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "=https://api.abuseipdb.com/api/v2/check",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "ipAddress",
+              "value": "={{$json[\"ip\"]}}"
+            },
+            {
+              "name": "maxAgeInDays",
+              "value": "90"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{\n  \"Key\": \"f268d1e4f23296241368cb594c6294320c47cf602c63cc4f3227ff9d5ef71c51e4f03cfb9368e8af\",\n  \"Accept\": \"application/json\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -4496,
+        912
+      ],
+      "id": "7a23f06d-0688-4938-beba-96bf6e14f584",
+      "name": "AbuseIPDB Enrich IP1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "75ef807b-e7e5-4ec4-a7ca-57fb7fe21ca5",
+              "name": "abuseipdb_ip",
+              "value": "={{$json[\"data\"][\"ipAddress\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "26e2451c-093f-482a-b25d-36c07f47f47b",
+              "name": "abuseipdb_score",
+              "value": "={{$json[\"data\"][\"abuseConfidenceScore\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "e7eced3b-aca6-4dd1-9710-78b48dad90f1",
+              "name": "abuseipdb_total_reports",
+              "value": "={{$json[\"data\"][\"totalReports\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "88e96181-25b5-4ea8-a123-deadf40a7ef3",
+              "name": "abuseipdb_last_reported_at",
+              "value": "={{$json[\"data\"][\"lastReportedAt\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "60aee207-c9d1-4d95-8d22-11633178c42f",
+              "name": "abuseipdb_is_whitelisted",
+              "value": "={{$json[\"data\"][\"isWhitelisted\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "d7d65273-bed1-465a-a1c0-b6195dd117c5",
+              "name": "abuseipdb_usage_type",
+              "value": "={{$json[\"data\"][\"usageType\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "c8d40ddd-6d59-454b-bdbd-fc9294782d0e",
+              "name": "abuseipdb_isp",
+              "value": "={{$json[\"data\"][\"isp\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "1b645cc6-aa9b-4778-a2e1-1442870572f3",
+              "name": "abuseipdb_domain",
+              "value": "={{$json[\"data\"][\"domain\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "51ab4db9-ca2b-442d-ae85-836968236757",
+              "name": "abuseipdb_is_tor",
+              "value": "={{$json[\"data\"][\"isTor\"]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -4496,
+        720
+      ],
+      "id": "b2c3237d-86b6-46e0-b9e3-b03acd5a68c3",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "src_ip",
+              "field2": "abuseipdb_ip"
+            }
+          ]
+        },
+        "joinMode": "enrichInput1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -4272,
+        648
+      ],
+      "id": "242bc0da-7425-4dcc-98df-18d1fb56654a",
+      "name": "Merge11"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cfec9af7-0262-4401-99d8-688872e83b77",
+              "leftValue": "={{$json[\"src_ip\"]}}",
+              "rightValue": "/^(10\\.)|(192\\.168\\.)|(172\\.(1[6-9]|2[0-9]|3[0-1])\\.)/",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -5616,
+        576
+      ],
+      "id": "0ae242f4-4a94-44e4-9665-42b26304aca4",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "batchSize": 4,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -5392,
+        576
+      ],
+      "id": "7fde029e-f702-48a1-ad06-57b5f1eae069",
+      "name": "Loop Over Items4"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -4944,
+        552
+      ],
+      "id": "c08e620e-1b9e-4a31-9745-cc43b6cb132d",
+      "name": "Wait4",
+      "webhookId": "363c356b-d3d3-4d5e-b8a1-f71171983242"
+    },
+    {
+      "parameters": {
+        "jsCode": "const filteredData = [];\nconst anomalyThreshold = 20;  // Set your threshold here\n\n// Check if items is populated\nif (!items || items.length === 0) {\n    console.log('No data found in items');\n} else {\n    console.log('Items array is populated');\n    \n    // Loop through each item to filter based on 'anomaly_score'\n    for (let i = 0; i < items.length; i++) {\n        // Log the entire item to inspect its structure\n        console.log(`Item ${i}:`, items[i]);\n\n        // Check if the item has the expected 'json' structure\n        if (items[i] && items[i].json) {\n            const anomalyScore = parseFloat(items[i].json['anomaly_score']);  // Convert string to number\n\n            // Log the anomaly score to verify its value\n            console.log(`Anomaly Score for item ${i}:`, anomalyScore);\n\n            // Keep only data where Anomaly Scores is greater than the threshold\n            if (anomalyScore > anomalyThreshold) {\n                filteredData.push(items[i]);\n            }\n        } else {\n            console.log(`Item ${i} does not have the expected json structure`);\n        }\n    }\n}\n\n// Return the filtered data\nreturn filteredData;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -6288,
+        744
+      ],
+      "id": "d76873a9-cf94-47f1-a713-51aa0a268e6c",
+      "name": "anomaly2",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const filteredData = [];\n\nfor (let i = 0; i < items.length; i++) {\n    // Log the item to inspect the structure and check the exact key name for Severity Level\n    console.log(`Item ${i}:`, items[i]);\n\n    // Check if the item has the expected 'json' structure\n    if (items[i] && items[i].json) {\n        const severityLevel = items[i].json['severity_label'];  // Accessing the \"severity_label\" field\n\n        // Log the severity level to verify its value\n        console.log(`Severity Level for item ${i}:`, severityLevel);\n\n        // Keep data where Severity Level is \"Medium\" or \"High\"\n        if (severityLevel === 'Medium' || severityLevel === 'High') {\n            filteredData.push(items[i]);\n        }\n    } else {\n        console.log(`Item ${i} does not have the expected json structure`);\n    }\n}\n\n// Return the filtered data\nreturn filteredData;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -6736,
+        744
+      ],
+      "id": "4019002a-3d6e-4d6d-bc76-a7784592a743",
+      "name": "security level2",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "batchSize": 4,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -4720,
+        912
+      ],
+      "id": "def21f3c-8f8a-4e63-8150-d507e2586eb3",
+      "name": "Loop Over Items5"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -4272,
+        984
+      ],
+      "id": "1e4bd6c9-e4d7-489a-aa6b-eedd4df47694",
+      "name": "Wait5",
+      "webhookId": "c296906d-d8b6-4ffe-951e-36b7f95ddcd0"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -7408,
+        1688
+      ],
+      "id": "9a4a1043-c050-47d6-8258-991964423d78",
+      "name": "Wait6",
+      "webhookId": "91694bd8-b9e2-4b9d-808a-91346477cb66"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.greynoise.io/v3/ip/{{ $json.src_ip }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "key",
+              "value": "bhjfMcXwVY1ZyOn6VWJkX2SKstEaSh7RpzxLy2ROEPhOl3lBUSiXoJf4qi2XbccF"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -7632,
+        2136
+      ],
+      "id": "91b25a38-9d96-46b1-b1a9-69420beefec5",
+      "name": "HTTP Request4",
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "src_ip",
+              "field2": "ip"
+            }
+          ]
+        },
+        "joinMode": "enrichInput2",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -7408,
+        2136
+      ],
+      "id": "7aa72ab1-72e6-4c71-a2b1-fbbadd0ec152",
+      "name": "Merge13"
+    },
+    {
+      "parameters": {
+        "preBuiltAgentsCalloutHttpRequest": "",
+        "httpVariantWarning": "",
+        "curlImport": "",
+        "method": "GET",
+        "": "",
+        "url": "=https://www.virustotal.com/api/v3/ip_addresses/{{ $json.src_ip }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "virusTotalApi",
+        "provideSslCertificates": false,
+        "sendQuery": false,
+        "sendHeaders": false,
+        "sendBody": false,
+        "options": {},
+        "infoMessage": ""
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -7632,
+        1912
+      ],
+      "id": "71ff237b-ee09-40ec-8099-007d532fb790",
+      "name": "VirusTotal HTTP Request1",
+      "extendsCredential": "virusTotalApi"
+    },
+    {
+      "parameters": {
+        "url": "https://search.censys.io/api/v2/hosts/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "ports:443"
+            },
+            {
+              "name": "page",
+              "value": "1"
+            },
+            {
+              "name": "size",
+              "value": "10"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "value": "Basic Y2Vuc3lzX0ZFazJybzR6OkZkb0preEVlTnJlWmREc0RxaHZEWnY1aw=="
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -7632,
+        1688
+      ],
+      "id": "cfa790f6-99d2-42b5-aaaa-6f803fcd0e00",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -7632,
+        744
+      ],
+      "id": "b9553606-0685-4c85-8f26-f5acaf351583",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -2240,
+        840
+      ],
+      "id": "5041871f-c5a4-44b6-8600-27abc01a7528",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -2928,
+        160
+      ],
+      "id": "8d1fc47a-aeab-4552-b288-1103c01a14f8",
+      "name": "Convert to File2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Assuming `items` is already populated with your data (from previous nodes or elsewhere)\n\n// Filter the data based on the Action field (only include \"Blocked\")\nconst filteredData = items.filter(item => item.json.action === \"Blocked\");\n\n// Output the filtered data with the full structure preserved\nconsole.log(\"Filtered Data:\", filteredData);\n\n// Return the filtered data (if used in a function node)\nreturn filteredData;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -6064,
+        744
+      ],
+      "id": "c8464c8b-b157-4f23-90ba-0ddca66ad498",
+      "name": "ActionFiltering"
+    },
+    {
+      "parameters": {
+        "url": "=https://otx.alienvault.com/api/v1/indicators/IPv4/{{ $json[\"ip\"] }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "51b9d6ed74f7fbc917c64cee66d8fc476ce982ae4cf3c8d48ab5cd382af4ddc4"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -3824,
+        744
+      ],
+      "id": "7d9b13a7-7f91-4694-9e65-2c2850299f02",
+      "name": "Alien Vault1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "ip",
+              "field2": "indicator"
+            }
+          ]
+        },
+        "joinMode": "enrichInput1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -3600,
+        480
+      ],
+      "id": "373ee5bb-4a9f-486a-bfaf-2259ff1ad44b",
+      "name": "Merge3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Assume `alienVaultData` is the response from the AlienVault API\nconst alienVaultData = [\n  {\n    \"whois\": \"http://whois.domaintools.com/103.216.15.12\",\n    \"reputation\": 0,\n    \"indicator\": \"103.216.15.12\",\n    \"type\": \"IPv4\",\n    \"type_title\": \"IPv4\",\n    \"base_indicator\": {},\n    \"pulse_info\": {\n      \"count\": 0,\n      \"pulses\": [],\n      \"references\": [],\n      \"related\": {\n        \"alienvault\": {\n          \"adversary\": [],\n          \"malware_families\": [],\n          \"industries\": []\n        },\n        \"other\": {\n          \"adversary\": [],\n          \"malware_families\": [],\n          \"industries\": []\n        }\n      }\n    },\n    \"false_positive\": [],\n    \"validation\": [],\n    \"asn\": \"ASNone \",\n    \"city_data\": true,\n    \"city\": null,\n    \"region\": null,\n    \"continent_code\": \"AS\",\n    \"country_code3\": \"CHN\",\n    \"country_code2\": \"CN\",\n    \"subdivision\": null,\n    \"latitude\": 34.7732,\n    \"postal_code\": null,\n    \"longitude\": 113.722,\n    \"accuracy_radius\": 1000,\n    \"country_code\": \"CN\",\n    \"country_name\": \"China\",\n    \"dma_code\": 0,\n    \"charset\": 0,\n    \"area_code\": 0,\n    \"flag_url\": \"/assets/images/flags/cn.png\",\n    \"flag_title\": \"China\",\n    \"sections\": [\n      \"general\",\n      \"geo\",\n      \"reputation\",\n      \"url_list\",\n      \"passive_dns\",\n      \"malware\",\n      \"nids_list\",\n      \"http_scans\"\n    ]\n  }\n];\n\n// Processing the AlienVault data to prepare it for merging\nconst processedData = alienVaultData.map(entry => {\n  return {\n    indicator: entry.indicator, // IP Address (103.216.15.12)\n    reputation: entry.reputation, // Reputation score (0)\n    asn: entry.asn, // ASN (ASNone)\n    city: entry.city || \"Unknown\", // City (null or \"Unknown\" if missing)\n    region: entry.region || \"Unknown\", // Region (null or \"Unknown\" if missing)\n    country: entry.country_name, // Country (China)\n    country_code: entry.country_code, // Country code (CN)\n    country_code3: entry.country_code3, // Country code 3 (CHN)\n    latitude: entry.latitude, // Latitude (34.7732)\n    longitude: entry.longitude, // Longitude (113.722)\n    accuracy_radius: entry.accuracy_radius, // Accuracy radius (1000)\n    flag_url: entry.flag_url, // URL for the country flag\n    flag_title: entry.flag_title, // Title for the country flag (China)\n    sections: entry.sections.join(\", \"), // Sections available\n    whois: entry.whois // WHOIS URL for the IP\n  };\n});\n\n// Output the processed data\nreturn processedData;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3824,
+        552
+      ],
+      "id": "6a7c26d0-2c81-4d65-b935-ed56e17e1a11",
+      "name": "normalize alien vault1"
+    },
+    {
+      "parameters": {
+        "batchSize": 4,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -4048,
+        816
+      ],
+      "id": "df8a342f-f666-44dc-92c9-fa748c72e8a2",
+      "name": "Loop Over Items6"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -3600,
+        816
+      ],
+      "id": "47db5b82-198a-4ed0-b73a-e1aca9594037",
+      "name": "Wait7",
+      "webhookId": "91694bd8-b9e2-4b9d-808a-91346477cb66"
+    },
+    {
+      "parameters": {
+        "url": "https://api-bdc.net/data/user-agent-info",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "userAgentRaw",
+              "value": "={{ $json[\"device_info\"] }}"
+            },
+            {
+              "name": "key",
+              "value": "bdc_a49af875ddcc4c22bef41621c48de7af"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -3152,
+        -224
+      ],
+      "id": "8c977604-2e65-4930-a52d-fb21a5cb44ee",
+      "name": "BIGDATACLOUD1",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -3152,
+        336
+      ],
+      "id": "f4f7245e-b91e-411b-b7b9-6d4ae5cd4914",
+      "name": "Merge5",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "batchSize": 5,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -3376,
+        288
+      ],
+      "id": "0dca44d2-538a-4dbc-ac30-2a187fc41d68",
+      "name": "Loop Over Items7",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -2928,
+        -224
+      ],
+      "id": "260b75d7-7694-4a02-93d2-006cf476f6cb",
+      "name": "Wait8",
+      "webhookId": "47fa513b-403e-4f61-b38c-0376c61c2b50",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json[\"timestamp\"] }}\n{{ $json.timestamp }}\n{{ $json[\"src_ip\"] }}\n{{ $json[\"dst_ip\"] }}\n{{ $json[\"src_port\"] }}\n{{ $json[\"dst_port\"] }}\n{{ $json[\"protocol\"] }}\n{{ $json[\"packet_length\"] }}\n{{ $json[\"packet_type\"] }}\n{{ $json[\"traffic_type\"] }}\n{{ $json[\"payload_data\"] }}\n{{ $json[\"anomaly_score\"] }}\n{{ $json[\"attack_type\"] }}\n{{ $json[\"attack_signature\"] }}\n{{ $json[\"action\"] }}\n{{ $json[\"severity_label\"] }}\n{{ $json[\"user_info\"] }}\n{{ $json[\"device_info\"] }}\n{{ $json[\"network_segment\"] }}\n{{ $json[\"geo_location_label\"] }}\n{{ $json[\"log_source\"] }}\n",
+        "options": {
+          "systemMessage": "Reply in a detailed away as specified below:\nC - Context:\nYou are working with enriched network traffic data from firewall logs, containing information such as source and destination IPs, ports, protocols, attack types, anomaly scores, and other metadata. Your task is to evaluate each log entry, classify it as a True Positive (actual threat) or False Positive (benign event), and calculate a Security Risk Level out of 100 based on key factors such as anomaly scores, severity labels, and other indicators.\n\nL - Limitations:\n\nAnomaly Score Inaccuracy: The anomaly score is a strong indicator but can sometimes be miscalculated or reflect benign behavior incorrectly.\n\nIncomplete Data: Some logs may lack critical information such as device details or geo-location, affecting the assessment.\n\nOutdated Threat Intelligence: External intelligence sources may be outdated, leading to misclassification of attack types or severity.\n\nFalse Positives: The classification of benign events as threats can still occur, especially with misconfigured or overly sensitive detection rules.\n\nHigh Anomaly Scores Don’t Always Indicate a Threat: Events with high anomaly scores might still be legitimate activities misidentified by the system.\n\nE - Examples:\n\nTrue Positive (TP):\nA log entry with a high anomaly score (e.g., 90), flagged as Malware, Blocked, and High Severity. The source IP is associated with known malicious activity, and it is an actual threat.\n\nFalse Positive (FP):\nA log entry with a low anomaly score (e.g., 15), flagged as Malware, Logged, and Low Severity. The source IP has no known history of malicious activity, and it is a likely benign event.\n\nA - Actions:\n\nClassify the Attack:\n\nAnalyze the attack type, anomaly score, and severity label.\n\nA True Positive is more likely when:\n\nThe anomaly score is high (e.g., above 70)\n\nThe severity label is Medium or High\n\nThe action taken is either Blocked or Alerted.\n\nA False Positive is more likely when:\n\nThe anomaly score is low (e.g., below 30)\n\nThe severity label is Low\n\nThe action taken is Logged or Ignored.\n\nAssess the Severity:\n\nCross-reference the severity label with the anomaly score. If the anomaly score is high and the severity is Medium/High, this is a strong indication of a True Positive.\n\nIf the anomaly score is low with a Low Severity label, this is a likely False Positive.\n\nAssess the Action Taken:\n\nIf the action taken is Blocked or Alerted, this is more likely a True Positive.\n\nIf the action is Ignored or Logged, particularly with a low anomaly score, this indicates a False Positive.\n\nCalculate the Security Risk Level:\n\nDevelop a formula that assigns risk levels based on key factors:\n\nFormula to calculate the Security Risk Level:\n\nSecurity Risk Level = (Anomaly Score * 0.4) + (Severity Weight * 0.3) + (Action Weight * 0.2) + (Attack Type Weight * 0.1)\n\nWhere:\n\nAnomaly Score: The numerical anomaly score (higher values suggest higher risk).\n\nSeverity Weight:\n\nHigh = 1.0\n\nMedium = 0.5\n\nLow = 0.2\n\nAction Weight:\n\nBlocked/Alerted = 1.0\n\nLogged/Ignored = 0.0\n\nAttack Type Weight:\n\nMalware = 1.0\n\nPhishing = 0.8\n\nDDoS = 0.6\n\nOther = 0.4\n\nExample Calculation:\n\nAnomaly Score = 24.91\n\nSeverity = Medium (0.5)\n\nAction Taken = Ignored (0.0)\n\nAttack Type = Malware (1.0)\n\nSecurity Risk Level = (24.91 * 0.4) + (0.5 * 0.3) + (0.0 * 0.2) + (1.0 * 0.1) = 10.20\n\nThis means the log entry has a risk level of 10.20 out of 100, suggesting it is a False Positive based on the threshold of risk.\n\nR - Refinements:\n\nReevaluate Borderline Cases: For entries with an anomaly score or severity that are borderline (e.g., anomaly score between 30-50), analyze external intelligence sources or contextual data to determine if it's a false alarm.\n\nFor False Positives:\n\nSuggest refining detection rules to handle similar events more accurately in the future. For instance, adjust sensitivity for specific protocols or attack types.\n\nFor True Positives:\n\nRecommend immediate actions, such as blocking the IP address or further investigation into the origin of the attack. Additionally, trigger alerts or review detection patterns for improvement."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -7576,
+        1256
+      ],
+      "id": "45d84e32-77fa-499a-839d-a736e2cf7fb9",
+      "name": "Deepseek"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "https://docs.google.com/document/d/1tbEeqLfdAxoxBHGaWQxzFH_uZQuMlDlJnzEKmG3Q86k/edit?tab=t.0",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $json.output }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        -7168,
+        1360
+      ],
+      "id": "5cf0ff3b-2779-4b98-9d5a-db5af0251c73",
+      "name": "doc3",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "s0r8L0WdcXI6WfoA",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        -7632,
+        1480
+      ],
+      "id": "0e8a6f65-4eda-48e2-82b7-cf26fe16a928",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "2zdNoQLgsmo0XAcC",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Traffic').item.json.unique_key }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -7504,
+        1480
+      ],
+      "id": "fb579794-0341-4e3e-a2b0-db14c7114214",
+      "name": "Simple Memory2"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        -7376,
+        1480
+      ],
+      "id": "6af502ba-7a2c-4312-9aee-cbde49b11c08",
+      "name": "Think2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -2704,
+        472
+      ],
+      "id": "8c8881f1-f349-48cd-8b18-7a2d7744cd20",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "vTF50h9B1I1mdMZQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Traffic": {
+      "main": [
+        [
+          {
+            "node": "anomaly2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Chatgpt",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Chatgpt",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Gemini",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "Gemini",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Gemini",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "doc1": {
+      "main": [
+        []
+      ]
+    },
+    "doc2": {
+      "main": [
+        []
+      ]
+    },
+    "Chatgpt": {
+      "main": [
+        [
+          {
+            "node": "doc2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini": {
+      "main": [
+        [
+          {
+            "node": "doc",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "wrap": {
+      "main": [
+        [
+          {
+            "node": "Chatgpt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Wait4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Firewall CSV1": {
+      "main": [
+        [
+          {
+            "node": "Parse CSV1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse CSV1": {
+      "main": [
+        [
+          {
+            "node": "Clean Columns2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Columns2": {
+      "main": [
+        [
+          {
+            "node": "security level2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unique Source IPs2": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize GeoIP1": {
+      "main": [
+        [
+          {
+            "node": "Merge10",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge10": {
+      "main": [
+        [
+          {
+            "node": "Merge11",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Loop Over Items5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AbuseIPDB Enrich IP1": {
+      "main": [
+        [
+          {
+            "node": "Wait5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Merge11",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge11": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items6",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Loop Over Items4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items4": {
+      "main": [
+        [
+          {
+            "node": "Normalize GeoIP1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait4": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "security level2": {
+      "main": [
+        [
+          {
+            "node": "Traffic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items5": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AbuseIPDB Enrich IP1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait5": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait6": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Merge13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "anomaly2": {
+      "main": [
+        [
+          {
+            "node": "ActionFiltering",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read Firewall CSV1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ActionFiltering": {
+      "main": [
+        [
+          {
+            "node": "Unique Source IPs2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alien Vault1": {
+      "main": [
+        [
+          {
+            "node": "Wait7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items7",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge5",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "normalize alien vault1": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Loop Over Items6": {
+      "main": [
+        [
+          {
+            "node": "normalize alien vault1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Alien Vault1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait7": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BIGDATACLOUD1": {
+      "main": [
+        [
+          {
+            "node": "Wait8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items7": {
+      "main": [
+        [
+          {
+            "node": "Merge5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "BIGDATACLOUD1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait8": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge5": {
+      "main": [
+        [
+          {
+            "node": "Convert to File2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "doc1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "wrap",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deepseek": {
+      "main": [
+        [
+          {
+            "node": "doc3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Deepseek",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory2": {
+      "ai_memory": [
+        [
+          {
+            "node": "Deepseek",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think2": {
+      "ai_tool": [
+        [
+          {
+            "node": "Deepseek",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Chatgpt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7c1f3e1e-67d5-467b-bf05-af7fb3ab0273",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ff9e581d1758fe9e7cb7e0108fc752ef21169fe4605ade2751a287b19aaa2eb1"
+  },
+  "id": "7yKe8LtJCMlECMjK",
+  "tags": []
+}
